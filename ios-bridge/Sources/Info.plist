@@ -22,6 +22,8 @@
     <true/>
     <key>NSHealthShareUsageDescription</key>
     <string>仅用于将您的 Apple Health 增量数据通过本地 Wi-Fi 安全同步到您的 Mac 数据库。</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>用于通过本地 Wi-Fi 将健康增量数据发送到您的 Mac。</string>
     <key>NSAppTransportSecurity</key>
     <dict>
         <key>NSAllowsLocalNetworking</key>

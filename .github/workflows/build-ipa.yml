@@ -36,9 +36,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             clean build
 
-      - name: Package IPA for SideStore
+      - name: Ad-hoc sign with HealthKit entitlements & Package IPA
         working-directory: ios-bridge
         run: |
+          codesign --force --sign - --entitlements Sources/HealthBridge.entitlements build/Build/Products/Release-iphoneos/HealthBridge.app
+          codesign -d --entitlements - build/Build/Products/Release-iphoneos/HealthBridge.app
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/HealthBridge.app Payload/
           zip -r HealthBridge.ipa Payload
