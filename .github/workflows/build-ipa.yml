@@ -1,0 +1,51 @@
+name: Build HealthBridge Unsigned IPA
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "ios-bridge/**"
+      - ".github/workflows/build-ipa.yml"
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios-bridge
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
+        working-directory: ios-bridge
+        run: |
+          xcodebuild \
+            -project HealthBridge.xcodeproj \
+            -scheme HealthBridge \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            clean build
+
+      - name: Package IPA for SideStore
+        working-directory: ios-bridge
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/HealthBridge.app Payload/
+          zip -r HealthBridge.ipa Payload
+          ls -lh HealthBridge.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HealthBridge-unsigned-ipa
+          path: ios-bridge/HealthBridge.ipa
